@@ -1,3 +1,4 @@
+import secrets
 import sqlite3
 from pathlib import Path
 
@@ -42,6 +43,28 @@ CREATE TABLE IF NOT EXISTS intake (
     received TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS user (
+    id INTEGER PRIMARY KEY,
+    username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    role TEXT NOT NULL CHECK (role IN ('viewer', 'admin')),
+    password_hash TEXT NOT NULL DEFAULT '',
+    stamp TEXT NOT NULL,
+    setup_hash TEXT NOT NULL DEFAULT '',
+    setup_expires TEXT,
+    created TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS login_failure (
+    username TEXT NOT NULL COLLATE NOCASE,
+    ip TEXT NOT NULL,
+    at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS setting (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
 CREATE INDEX IF NOT EXISTS idx_part_name ON part(name COLLATE NOCASE);
 """
 
@@ -64,3 +87,10 @@ def close_db(_exc=None):
 
 def init_db():
     get_db().executescript(SCHEMA)
+
+
+def load_secret_key():
+    db = get_db()
+    db.execute("INSERT OR IGNORE INTO setting (key, value) VALUES ('secret_key', ?)", (secrets.token_hex(32),))
+    db.commit()
+    return db.execute("SELECT value FROM setting WHERE key = 'secret_key'").fetchone()["value"]

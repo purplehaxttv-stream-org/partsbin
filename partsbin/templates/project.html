@@ -20,11 +20,14 @@
         <td class="{{ 'ok' if l.ok else 'bad' }}">{{ l.free }}</td>
         <td class="hide-sm">{{ l.have }}</td>
         <td>
+            {% if is_admin %}
             <form method="post" class="inline">
+                {{ csrf_field() }}
                 <input type="hidden" name="action" value="remove">
                 <input type="hidden" name="line_id" value="{{ l.id }}">
                 <button type="submit" class="btn-danger">x</button>
             </form>
+            {% endif %}
         </td>
     </tr>
     {% else %}
@@ -33,7 +36,9 @@
     </tbody>
 </table>
 
+{% if is_admin %}
 <form method="post" class="toolbar" style="margin-top: 10px">
+    {{ csrf_field() }}
     <input type="hidden" name="action" value="add">
     <input name="part_name" list="names" placeholder="Part name" required>
     <input name="qty" type="number" min="1" value="1" style="width: 80px">
@@ -41,6 +46,7 @@
 </form>
 
 <form method="post" class="card" style="margin-top: 20px">
+    {{ csrf_field() }}
     <input type="hidden" name="action" value="update">
     <div class="form-grid">
         <label for="status">Status</label>
@@ -54,7 +60,11 @@
 </form>
 
 <form method="post" action="{{ url_for('project_delete', project_id=proj.id) }}" onsubmit="return confirm('Delete project {{ proj.name }}?')">
+    {{ csrf_field() }}
     <button type="submit" class="btn-danger">Delete project</button>
 </form>
 <datalist id="names">{% for n in names %}<option value="{{ n }}">{% endfor %}</datalist>
+{% elif proj.notes %}
+<div class="card" style="margin-top: 20px; white-space: pre-line">{{ proj.notes }}</div>
+{% endif %}
 {% endblock %}

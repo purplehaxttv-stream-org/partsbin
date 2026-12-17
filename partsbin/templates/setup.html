@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Choose a password - PartsBin{% endblock %}
+{% block content %}
+{% if person %}
+<form method="post" class="card narrow">
+    <h1>Welcome, {{ person.username }}</h1>
+    <p class="muted">Choose a password of at least {{ minimum }} characters.</p>
+    {{ csrf_field() }}
+    {% if error %}<p class="bad" role="alert">{{ error }}</p>{% endif %}
+    <input type="hidden" name="username" autocomplete="username" value="{{ person.username }}">
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" minlength="{{ minimum }}" required autofocus>
+    <label for="confirm">Password again</label>
+    <input id="confirm" name="confirm" type="password" autocomplete="new-password" required>
+    <div class="form-actions"><button type="submit" class="btn-primary">Save and log in</button></div>
+</form>
+{% else %}
+<div class="card narrow">
+    <h1>This link no longer works</h1>
+    <p class="muted">It was already used or it expired. Ask an admin for a new one.</p>
+</div>
+{% endif %}
+{% endblock %}

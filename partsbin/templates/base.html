@@ -10,13 +10,30 @@
 <header>
     <a class="brand" href="{{ url_for('index') }}">Parts<span>Bin</span></a>
     <nav>
+        {% if user %}
         <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint == 'index' }}">Parts</a>
         <a href="{{ url_for('locations') }}" class="{{ 'active' if request.endpoint == 'locations' }}">Locations</a>
         <a href="{{ url_for('projects') }}" class="{{ 'active' if request.endpoint in ('projects', 'project') }}">Projects</a>
+        {% if is_admin %}
         <a href="{{ url_for('part_new') }}">+ Add part</a>
+        <a href="{{ url_for('auth.people') }}" class="{{ 'active' if request.endpoint == 'auth.people' }}">People</a>
+        {% endif %}
+        {% endif %}
     </nav>
+    {% if user %}
+    <form method="post" action="{{ url_for('auth.logout') }}" class="whoami">
+        {{ csrf_field() }}
+        <a href="{{ url_for('auth.account') }}">{{ user.username }}</a>
+        <span class="pill">{{ user.role }}</span>
+        <button type="submit">Log out</button>
+    </form>
+    {% endif %}
 </header>
 <main>
+{% for category, message in get_flashed_messages(with_categories=true) %}
+{% if category == 'link' %}<input class="setup-link" readonly value="{{ message }}" onclick="this.select()">
+{% else %}<div class="card {{ 'bad' if category == 'error' }}">{{ message }}</div>{% endif %}
+{% endfor %}
 {% block content %}{% endblock %}
 </main>
 {% block scripts %}{% endblock %}

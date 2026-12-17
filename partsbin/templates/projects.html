@@ -1,11 +1,14 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Projects</h1>
+{% if is_admin %}
 <form method="post" class="toolbar">
+    {{ csrf_field() }}
     <input name="name" placeholder="New project, e.g. Laser tripwire" required>
     <input name="notes" placeholder="Notes (optional)">
     <button type="submit" class="btn-primary">Create</button>
 </form>
+{% endif %}
 <table>
     <thead><tr><th>Project</th><th>Status</th><th>Parts</th><th>Can build?</th></tr></thead>
     <tbody>
