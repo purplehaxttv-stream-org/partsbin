@@ -1,11 +1,14 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Locations</h1>
+{% if is_admin %}
 <form method="post" class="toolbar">
+    {{ csrf_field() }}
     <input name="name" placeholder="New location, e.g. Drawer 3 or Kit: ESP32 Basic" required>
     <input name="notes" placeholder="Notes (optional)">
     <button type="submit" class="btn-primary">Add</button>
 </form>
+{% endif %}
 <table>
     <thead><tr><th>Name</th><th>Entries</th><th>Units</th><th class="hide-sm">Notes</th><th></th></tr></thead>
     <tbody>
@@ -16,8 +19,9 @@
         <td>{{ l.units }}</td>
         <td class="hide-sm muted">{{ l.notes }}</td>
         <td>
-            {% if l.part_count == 0 %}
+            {% if is_admin and l.part_count == 0 %}
             <form method="post" action="{{ url_for('location_delete', loc_id=l.id) }}" class="inline">
+                {{ csrf_field() }}
                 <button type="submit" class="btn-danger">delete</button>
             </form>
             {% endif %}

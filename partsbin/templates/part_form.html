@@ -2,6 +2,7 @@
 {% block content %}
 <h1>{{ 'Edit part' if part else 'Add part' }}</h1>
 <form method="post" class="card">
+    {{ csrf_field() }}
     <div class="form-grid">
         <label for="name">Name</label>
         <input id="name" name="name" required list="names" value="{{ part.name if part }}">
@@ -36,6 +37,7 @@
 </form>
 {% if part %}
 <form method="post" action="{{ url_for('part_delete', part_id=part.id) }}" onsubmit="return confirm('Delete {{ part.name }}?')">
+    {{ csrf_field() }}
     <button type="submit" class="btn-danger">Delete part</button>
 </form>
 {% endif %}

@@ -1,10 +1,13 @@
 import os
 from collections import defaultdict
+from datetime import timedelta
 from pathlib import Path
 
 from flask import Flask, abort, jsonify, redirect, render_template, request, url_for
+from werkzeug.middleware.proxy_fix import ProxyFix
 
-from .db import close_db, get_db, init_db
+from . import auth
+from .db import close_db, get_db, init_db, load_secret_key
 
 STATUSES = ["idea", "building", "done"]
 
@@ -13,10 +16,19 @@ def create_app():
     app = Flask(__name__)
     default_db = Path(__file__).resolve().parent.parent / "data" / "partsbin.db"
     app.config["DATABASE"] = os.environ.get("PARTSBIN_DB", str(default_db))
+    app.config.update(
+        SESSION_COOKIE_NAME="partsbin_session",
+        SESSION_COOKIE_SECURE=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        PERMANENT_SESSION_LIFETIME=timedelta(days=30),
+    )
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=0, x_proto=1)
     app.teardown_appcontext(close_db)
 
     with app.app_context():
         init_db()
+        app.secret_key = load_secret_key()
+    auth.init_app(app)
 
     def stock_by_name():
         rows = get_db().execute(

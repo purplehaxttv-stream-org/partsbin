@@ -42,6 +42,14 @@ header nav { display: flex; gap: 14px; flex-wrap: wrap; }
 header nav a { color: var(--muted); }
 header nav a.active { color: var(--text); }
 
+header .whoami { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+header .whoami button { padding: 3px 10px; font-size: 13px; }
+
+.narrow { max-width: 420px; margin: 40px auto; }
+.narrow label { display: block; color: var(--muted); margin: 12px 0 4px; }
+.narrow input { width: 100%; }
+.setup-link { width: 100%; margin-bottom: 16px; font-family: ui-monospace, Consolas, monospace; }
+
 main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; }
 
 h1 { font-size: 22px; margin: 0 0 14px; }
@@ -123,6 +131,7 @@ tr:hover td { background: #ffffff05; }
 
 @media (max-width: 640px) {
     header { flex-direction: column; align-items: flex-start; gap: 6px; }
+    header .whoami { margin-left: 0; }
     .hide-sm { display: none; }
     .form-grid { grid-template-columns: 1fr; }
     th, td { padding: 7px 6px; }

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}People - PartsBin{% endblock %}
+{% block content %}
+<h1>People</h1>
+<form method="post" class="toolbar">
+    {{ csrf_field() }}
+    <input name="username" placeholder="Username" autocomplete="off" autocapitalize="none" required>
+    <select name="role">{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select>
+    <button type="submit" class="btn-primary">Add person</button>
+</form>
+<div class="stats">Viewers can look at everything. Admins can also change parts and manage people. Links work once, for {{ setup_days }} days.</div>
+<table>
+    <thead><tr><th>Name</th><th>Role</th><th class="hide-sm">Status</th><th></th></tr></thead>
+    <tbody>
+    {% for p in people %}
+    <tr>
+        <td>{{ p.username }}{% if p.id == user.id %} <span class="muted">(you)</span>{% endif %}</td>
+        <td>
+            {% if p.id == user.id %}<span class="pill">{{ p.role }}</span>{% else %}
+            <form method="post" action="{{ url_for('auth.person', user_id=p.id) }}" class="inline">
+                {{ csrf_field() }}
+                <input type="hidden" name="action" value="role">
+                <select name="role" aria-label="Role for {{ p.username }}" onchange="this.form.submit()">
+                    {% for r in roles %}<option {{ 'selected' if r == p.role }}>{{ r }}</option>{% endfor %}
+                </select>
+            </form>
+            {% endif %}
+        </td>
+        <td class="hide-sm">
+            {% if p.password_hash %}<span class="ok">active</span>
+            {% elif p.setup_open %}<span class="warn">waiting for them to choose a password</span>
+            {% else %}<span class="bad">link expired</span>{% endif %}
+        </td>
+        <td>
+            {% if p.id != user.id %}
+            <form method="post" action="{{ url_for('auth.person', user_id=p.id) }}" class="inline" onsubmit="return confirm('Log this person out and make a new password link?')">
+                {{ csrf_field() }}
+                <input type="hidden" name="action" value="reset">
+                <button type="submit">new link</button>
+            </form>
+            <form method="post" action="{{ url_for('auth.person', user_id=p.id) }}" class="inline" onsubmit="return confirm('Remove this person?')">
+                {{ csrf_field() }}
+                <input type="hidden" name="action" value="remove">
+                <button type="submit" class="btn-danger">remove</button>
+            </form>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

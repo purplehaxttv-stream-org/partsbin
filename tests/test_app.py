@@ -6,11 +6,8 @@ from partsbin.intake import add_source, receive
 
 
 @pytest.fixture
-def client(tmp_path, monkeypatch):
-    monkeypatch.setenv("PARTSBIN_DB", str(tmp_path / "test.db"))
-    app = create_app()
-    app.config["TESTING"] = True
-    return app.test_client()
+def client(admin):
+    return admin
 
 
 def add_part(client, name, qty, location_id=""):
